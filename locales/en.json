@@ -1,5 +1,8 @@
 {
   "title": "Skateboard",
   "controls": "E to get on / off | Alt → Pick up the board",
-  "pickup": "Pick up the board"
+  "pickup": "Pick up the board",
+  "items": {
+    "skateboard": "Skateboard"
+  }
 }

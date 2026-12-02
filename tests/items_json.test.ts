@@ -117,3 +117,31 @@ describe('items.json', () => {
     }
   });
 });
+
+// The inventory names an item in the server's language: `items.<name>` (and `item_descriptions.<name>`) of this
+// resource's locales/en.json and locales/<ox:locale>.json, the items.json text being the fallback (hrp_inventory
+// modules/items/labels.lua). Every item is named in both languages, the English text is the items.json one.
+describe('item labels in the locales', () => {
+  type Labels = { items?: Record<string, unknown>; item_descriptions?: Record<string, unknown> };
+  const locale = (language: string): Labels =>
+    JSON.parse(readFileSync(join(root, 'locales', `${language}.json`), 'utf8')) as Labels;
+  const en = locale('en');
+  const fr = locale('fr');
+
+  it.each(items)('%s has its label and description in en and fr', (name, item) => {
+    expect(en.items?.[name]).toBe(item.label);
+    expect(en.item_descriptions?.[name]).toBe(item.description);
+    expect(typeof fr.items?.[name]).toBe('string');
+    expect(String(fr.items?.[name]).length).toBeGreaterThan(0);
+    if (item.description === undefined) expect(fr.item_descriptions?.[name]).toBeUndefined();
+    else expect(String(fr.item_descriptions?.[name] ?? '').length).toBeGreaterThan(0);
+  });
+
+  it('names no item that items.json does not declare', () => {
+    for (const labels of [en, fr]) {
+      for (const name of [...Object.keys(labels.items ?? {}), ...Object.keys(labels.item_descriptions ?? {})]) {
+        expect(file.items).toHaveProperty(name);
+      }
+    }
+  });
+});
